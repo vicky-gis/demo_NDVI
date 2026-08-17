@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <title>Solapur Spatial Analytics</title>
+
+        <!-- Leaflet & Plugin CSS -->
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+
+        <!-- Google Fonts & FontAwesome -->
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+        <style>
+            :root {
+                --sidebar-bg: #071326;
+                --card-bg: rgba(255, 255, 255, 0.03);
+                --card-border: rgba(56, 189, 248, 0.15);
+                --btn-border: #1e3a5f;
+                --btn-active-border: #0284c7;
+                --text-main: #f1f5f9;
+                --text-muted: #94a3b8;
+                --accent-blue: #38bdf8;
+                --accent-glow: rgba(56, 189, 248, 0.25);
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body, html {
+                height: 100%;
+                width: 100vw;
+                font-family: 'Inter', sans-serif;
+                overflow: hidden;
+                background: #020617;
+            }
+
+            #app-container {
+                display: flex;
+                height: 100vh;
+                width: 100vw;
+            }
+
+            /* --- Sidebar Styling --- */
+            #sidebar {
+                width: 390px;
+                min-width: 390px;
+                height: 100%;
+                background: var(--sidebar-bg);
+                color: var(--text-main);
+                display: flex;
+                flex-direction: column;
+                z-index: 1000;
+                box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6);
+                border-right: 1px solid var(--card-border);
+            }
+
+            .sidebar-header {
+                padding: 20px;
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                background: rgba(0, 0, 0, 0.25);
+                border-bottom: 1px solid var(--card-border);
+            }
+
+            .header-icon {
+                width: 44px;
+                height: 44px;
+                background: #0284c7;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.4rem;
+                color: #fff;
+                box-shadow: 0 0 14px var(--accent-glow);
+            }
+
+            .header-text h1 {
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: #fff;
+                line-height: 1.2;
+            }
+
+            .header-text span {
+                font-size: 0.8rem;
+                color: var(--accent-blue);
+                font-weight: 500;
+            }
+
+            .sidebar-content {
+                flex: 1;
+                overflow-y: auto;
+                padding: 18px;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .sidebar-content::-webkit-scrollbar {
+                width: 5px;
+            }
+            .sidebar-content::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.2);
+                border-radius: 4px;
+            }
+
+            /* --- Section Titles --- */
+            .section-label {
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--accent-blue);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .section-label::before {
+                content: '';
+                display: inline-block;
+                width: 8px;
+                height: 8px;
+                background: var(--accent-blue);
+                border-radius: 2px;
+            }
+
+            /* --- Profile Card --- */
+            .panel-card {
+                background: var(--card-bg);
+                border: 1px solid var(--card-border);
+                border-radius: 10px;
+                padding: 14px 16px;
+            }
+
+            .meta-list {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .meta-item {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.8rem;
+                line-height: 1.4;
+            }
+
+            .meta-item .label {
+                color: var(--text-muted);
+                font-weight: 500;
+            }
+
+            .meta-item .value {
+                color: var(--text-main);
+                text-align: right;
+            }
+
+            /* --- UI Layer Toggle Buttons --- */
+            .layer-btn-group {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .layer-btn {
+                background: rgba(13, 27, 49, 0.7);
+                border: 1px solid var(--btn-border);
+                border-radius: 8px;
+                padding: 10px 14px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                color: var(--text-main);
+                font-size: 0.84rem;
+                font-weight: 500;
+                user-select: none;
+            }
+
+            .layer-btn:hover {
+                border-color: var(--accent-blue);
+                background: rgba(18, 38, 70, 0.9);
+            }
+
+            .layer-btn.active {
+                border-color: var(--accent-blue);
+                background: rgba(2, 132, 199, 0.15);
+                box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
+            }
+
+            .layer-left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .layer-icon-symbol {
+                width: 18px;
+                height: 4px;
+                border-radius: 2px;
+            }
+
+            .layer-status-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #475569;
+                transition: all 0.2s ease;
+            }
+
+            .layer-btn.active .layer-status-dot {
+                background: #22c55e;
+                box-shadow: 0 0 8px #22c55e;
+            }
+
+            /* --- Legend Gradient --- */
+            .legend-scale {
+                height: 10px;
+                border-radius: 6px;
+                background: linear-gradient(to right, #d7191c, #fdae61, #ffffbf, #a6d96a, #1a9641);
+                margin: 8px 0 6px 0;
+            }
+
+            .legend-labels {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.7rem;
+                color: var(--text-muted);
+            }
+
+            /* --- Footer --- */
+            .sidebar-footer {
+                padding: 12px 20px;
+                background: rgba(0, 0, 0, 0.3);
+                border-top: 1px solid var(--card-border);
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                text-align: center;
+            }
+
+            /* --- Map Area --- */
+            #map {
+                flex: 1;
+                height: 100%;
+                width: 100%;
+            }
+
+            @media (max-width: 768px) {
+                #app-container { flex-direction: column; }
+                #sidebar { width: 100%; min-width: 100%; height: 45vh; }
+                #map { height: 55vh; }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="app-container">
+            <!-- Sidebar UI -->
+            <aside id="sidebar">
+                <div class="sidebar-header">
+                    <div class="header-icon">
+                        <i class="fa-solid fa-earth-asia"></i>
+                    </div>
+                    <div class="header-text">
+                        <h1>Solapur Spatial Analytics</h1>
+                        <span>NDVI & VCI Monitoring System</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-content">
+                    <!-- Profile Card -->
+                    <div>
+                        <div class="section-label">Profile & Credentials</div>
+                        <div class="panel-card">
+                            <div class="meta-list">
+                                <div class="meta-item">
+                                    <span class="label">NAME</span>
+                                    <span class="value">Onkar Kishor Pandhare</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="label">PROGRAM</span>
+                                    <span class="value">MSc Geoinformatics</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="label">DEPARTMENT</span>
+                                    <span class="value">School of Earth Sciences</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="label">UNIVERSITY</span>
+                                    <span class="value">PAH Solapur University</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Layer Buttons Section -->
+                    <div>
+                        <div class="section-label">Layers & Legend</div>
+                        <div class="layer-btn-group">
+                            <!-- NDVI Layers -->
+                            <div class="layer-btn active" data-layer="ndvi2023">
+                                <div class="layer-left">
+                                    <span class="layer-icon-symbol" style="background: #1a9641;"></span>
+                                    <span>Solapur NDVI (2023)</span>
+                                </div>
+                                <span class="layer-status-dot"></span>
+                            </div>
+
+                            <div class="layer-btn" data-layer="ndvi2021">
+                                <div class="layer-left">
+                                    <span class="layer-icon-symbol" style="background: #a6d96a;"></span>
+                                    <span>Solapur NDVI (2021)</span>
+                                </div>
+                                <span class="layer-status-dot"></span>
+                            </div>
+
+                            <div class="layer-btn" data-layer="ndvi2018">
+                                <div class="layer-left">
+                                    <span class="layer-icon-symbol" style="background: #ffffbf;"></span>
+                                    <span>Solapur NDVI (2018)</span>
+                                </div>
+                                <span class="layer-status-dot"></span>
+                            </div>
+
+                            <!-- VCI Layers -->
+                            <div class="layer-btn" data-layer="vci2023">
+                                <div class="layer-left">
+                                    <span class="layer-icon-symbol" style="background: #0284c7;"></span>
+                                    <span>Solapur VCI (2023)</span>
+                                </div>
+                                <span class="layer-status-dot"></span>
+                            </div>
+
+                            <div class="layer-btn" data-layer="vci2021">
+                                <div class="layer-left">
+                                    <span class="layer-icon-symbol" style="background: #38bdf8;"></span>
+                                    <span>Solapur VCI (2021)</span>
+                                </div>
+                                <span class="layer-status-dot"></span>
+                            </div>
+
+                            <div class="layer-btn" data-layer="vci2018">
+                                <div class="layer-left">
+                                    <span class="layer-icon-symbol" style="background: #7dd3fc;"></span>
+                                    <span>Solapur VCI (2018)</span>
+                                </div>
+                                <span class="layer-status-dot"></span>
+                            </div>
+
+                            <!-- Basemap Toggle -->
+                            <div class="layer-btn" data-layer="satMap">
+                                <div class="layer-left">
+                                    <span class="layer-icon-symbol" style="background: #f97316;"></span>
+                                    <span>Google Satellite Base</span>
+                                </div>
+                                <span class="layer-status-dot"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Index Classification -->
+                    <div>
+                        <div class="section-label">Index Classification</div>
+                        <div class="panel-card">
+                            <div class="legend-scale"></div>
+                            <div class="legend-labels">
+                                <span>Low / Barren</span>
+                                <span>Moderate</span>
+                                <span>High / Dense</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    Designed & Developed by: Onkar Kishor Pandhare<br>
+                    MSc Geoinformatics PAHUS &copy; 2026
+                </div>
+            </aside>
+
+            <!-- Map Container -->
+            <main id="map"></main>
+        </div>
+
+        <!-- Leaflet Scripts -->
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+
+        <script>
+        var map = L.map('map', {
+            zoomControl: false, maxZoom: 28, minZoom: 1
+        }).fitBounds([[16.981675510005942,74.00585736979282],[18.73619754930035,77.00316585358745]]);
+        
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com">Leaflet</a>');
+
+        L.control.zoom({ position: 'topleft' }).addTo(map);
+
+        // Base Layer - OpenStreetMap
+        map.createPane('pane_OSM');
+        map.getPane('pane_OSM').style.zIndex = 400;
+        var layer_OSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_OSM', opacity: 1.0, maxZoom: 28
+        }).addTo(map);
+
+        // Base Layer - Google Satellite
+        map.createPane('pane_Sat');
+        map.getPane('pane_Sat').style.zIndex = 401;
+        var layer_Sat = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            pane: 'pane_Sat', opacity: 1.0, maxZoom: 28
+        });
+
+        // Raster Bounds
+        var img_bounds = [[17.110660374266587, 74.61182171075716], [18.55470219348872, 76.43091016109919]];
+
+        // Panes & Image Overlays
+        function createOverlay(paneName, zIndex, imgSrc) {
+            map.createPane(paneName);
+            map.getPane(paneName).style.zIndex = zIndex;
+            return new L.imageOverlay(imgSrc, img_bounds, { pane: paneName });
+        }
+
+        var layers = {
+            ndvi2018: createOverlay('pane_ndvi2018', 402, 'data/Solapur_NDVI_2018_2.png'),
+            ndvi2021: createOverlay('pane_ndvi2021', 403, 'data/Solapur_NDVI_2021_3.png'),
+            ndvi2023: createOverlay('pane_ndvi2023', 404, 'data/Solapur_NDVI_2023_4.png'),
+            vci2018:  createOverlay('pane_vci2018', 405, 'data/Solapur_VCI_2018_5.png'),
+            vci2021:  createOverlay('pane_vci2021', 406, 'data/Solapur_VCI_2021_6.png'),
+            vci2023:  createOverlay('pane_vci2023', 407, 'data/Solapur_VCI_2023_7.png'),
+            satMap:   layer_Sat
+        };
+
+        // Add NDVI 2023 by default
+        map.addLayer(layers.ndvi2023);
+
+        // Sidebar Button Click Handlers
+        document.querySelectorAll('.layer-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var layerKey = this.getAttribute('data-layer');
+                var targetLayer = layers[layerKey];
+
+                if (map.hasLayer(targetLayer)) {
+                    map.removeLayer(targetLayer);
+                    this.classList.remove('active');
+                } else {
+                    map.addLayer(targetLayer);
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        L.ImageOverlay.include({
+            getBounds: function () {
+                return this._bounds;
+            }
+        });
+        </script>
+    </body>
+</html>
