@@ -46,15 +46,17 @@
             }
 
             #app-container {
+                position: relative;
                 display: flex;
                 height: 100vh;
                 width: 100vw;
+                overflow: hidden;
             }
 
             /* --- Sidebar Styling --- */
             #sidebar {
-                width: 390px;
-                min-width: 390px;
+                width: 380px;
+                min-width: 380px;
                 height: 100%;
                 background: var(--sidebar-bg);
                 color: var(--text-main);
@@ -63,10 +65,11 @@
                 z-index: 1000;
                 box-shadow: 4px 0 24px rgba(0, 0, 0, 0.6);
                 border-right: 1px solid var(--card-border);
+                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             }
 
             .sidebar-header {
-                padding: 20px;
+                padding: 16px 20px;
                 display: flex;
                 align-items: center;
                 gap: 14px;
@@ -75,27 +78,28 @@
             }
 
             .header-icon {
-                width: 44px;
-                height: 44px;
+                width: 42px;
+                height: 42px;
                 background: #0284c7;
                 border-radius: 10px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 1.4rem;
+                font-size: 1.3rem;
                 color: #fff;
                 box-shadow: 0 0 14px var(--accent-glow);
+                flex-shrink: 0;
             }
 
             .header-text h1 {
-                font-size: 1.05rem;
+                font-size: 1rem;
                 font-weight: 700;
                 color: #fff;
                 line-height: 1.2;
             }
 
             .header-text span {
-                font-size: 0.8rem;
+                font-size: 0.78rem;
                 color: var(--accent-blue);
                 font-weight: 500;
             }
@@ -103,10 +107,10 @@
             .sidebar-content {
                 flex: 1;
                 overflow-y: auto;
-                padding: 18px;
+                padding: 16px;
                 display: flex;
                 flex-direction: column;
-                gap: 16px;
+                gap: 14px;
             }
 
             .sidebar-content::-webkit-scrollbar {
@@ -127,7 +131,7 @@
                 display: flex;
                 align-items: center;
                 gap: 8px;
-                margin-bottom: 10px;
+                margin-bottom: 8px;
             }
 
             .section-label::before {
@@ -144,19 +148,19 @@
                 background: var(--card-bg);
                 border: 1px solid var(--card-border);
                 border-radius: 10px;
-                padding: 14px 16px;
+                padding: 12px 14px;
             }
 
             .meta-list {
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
+                gap: 7px;
             }
 
             .meta-item {
                 display: flex;
                 justify-content: space-between;
-                font-size: 0.8rem;
+                font-size: 0.78rem;
                 line-height: 1.4;
             }
 
@@ -188,7 +192,7 @@
                 cursor: pointer;
                 transition: all 0.2s ease;
                 color: var(--text-main);
-                font-size: 0.84rem;
+                font-size: 0.82rem;
                 font-weight: 500;
                 user-select: none;
             }
@@ -200,18 +204,18 @@
 
             .layer-btn.active {
                 border-color: var(--accent-blue);
-                background: rgba(2, 132, 199, 0.15);
+                background: rgba(2, 132, 199, 0.18);
                 box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
             }
 
             .layer-left {
                 display: flex;
                 align-items: center;
-                gap: 12px;
+                gap: 10px;
             }
 
             .layer-icon-symbol {
-                width: 18px;
+                width: 16px;
                 height: 4px;
                 border-radius: 2px;
             }
@@ -246,10 +250,10 @@
 
             /* --- Footer --- */
             .sidebar-footer {
-                padding: 12px 20px;
+                padding: 10px 16px;
                 background: rgba(0, 0, 0, 0.3);
                 border-top: 1px solid var(--card-border);
-                font-size: 0.72rem;
+                font-size: 0.7rem;
                 color: var(--text-muted);
                 text-align: center;
             }
@@ -261,14 +265,73 @@
                 width: 100%;
             }
 
+            /* --- Mobile Floating Toggle Button --- */
+            #mobile-menu-btn {
+                display: none;
+                position: absolute;
+                top: 14px;
+                right: 14px;
+                z-index: 1100;
+                background: #0284c7;
+                color: #fff;
+                border: none;
+                outline: none;
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                font-size: 1.2rem;
+                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+                cursor: pointer;
+            }
+
+            #sidebar-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.6);
+                backdrop-filter: blur(2px);
+                z-index: 999;
+            }
+
+            /* --- Mobile Responsive Rules --- */
             @media (max-width: 768px) {
-                #app-container { flex-direction: column; }
-                #sidebar { width: 100%; min-width: 100%; height: 45vh; }
-                #map { height: 55vh; }
+                #mobile-menu-btn {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                #sidebar {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    bottom: 0;
+                    width: 82vw;
+                    max-width: 320px;
+                    min-width: unset;
+                    transform: translateX(-100%);
+                    z-index: 1001;
+                }
+
+                #sidebar.open {
+                    transform: translateX(0);
+                }
+
+                #sidebar-backdrop.active {
+                    display: block;
+                }
             }
         </style>
     </head>
     <body>
+        <!-- Mobile Floating Toggle Button -->
+        <button id="mobile-menu-btn" aria-label="Toggle Dashboard Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <!-- Backdrop for mobile drawer -->
+        <div id="sidebar-backdrop"></div>
+
         <div id="app-container">
             <!-- Sidebar UI -->
             <aside id="sidebar">
@@ -278,7 +341,7 @@
                     </div>
                     <div class="header-text">
                         <h1>Solapur Spatial Analytics</h1>
-                        <span>NDVI & VCI Monitoring System</span>
+                        <span>NDVI & VCI Monitoring</span>
                     </div>
                 </div>
 
@@ -312,7 +375,6 @@
                     <div>
                         <div class="section-label">Layers & Legend</div>
                         <div class="layer-btn-group">
-                            <!-- NDVI Layers -->
                             <div class="layer-btn active" data-layer="ndvi2023">
                                 <div class="layer-left">
                                     <span class="layer-icon-symbol" style="background: #1a9641;"></span>
@@ -337,7 +399,6 @@
                                 <span class="layer-status-dot"></span>
                             </div>
 
-                            <!-- VCI Layers -->
                             <div class="layer-btn" data-layer="vci2023">
                                 <div class="layer-left">
                                     <span class="layer-icon-symbol" style="background: #0284c7;"></span>
@@ -362,7 +423,6 @@
                                 <span class="layer-status-dot"></span>
                             </div>
 
-                            <!-- Basemap Toggle -->
                             <div class="layer-btn" data-layer="satMap">
                                 <div class="layer-left">
                                     <span class="layer-icon-symbol" style="background: #f97316;"></span>
@@ -388,8 +448,7 @@
                 </div>
 
                 <div class="sidebar-footer">
-                    Designed & Developed by: Onkar Kishor Pandhare<br>
-                    MSc Geoinformatics PAHUS &copy; 2026
+                    PAH Solapur University &copy; 2026
                 </div>
             </aside>
 
@@ -436,7 +495,7 @@
         // Raster Bounds
         var img_bounds = [[17.110660374266587, 74.61182171075716], [18.55470219348872, 76.43091016109919]];
 
-        // Panes & Image Overlays
+        // Overlays Setup
         function createOverlay(paneName, zIndex, imgSrc) {
             map.createPane(paneName);
             map.getPane(paneName).style.zIndex = zIndex;
@@ -453,10 +512,10 @@
             satMap:   layer_Sat
         };
 
-        // Add NDVI 2023 by default
+        // Enable default layer
         map.addLayer(layers.ndvi2023);
 
-        // Sidebar Button Click Handlers
+        // Sidebar Button Click
         document.querySelectorAll('.layer-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 var layerKey = this.getAttribute('data-layer');
@@ -471,6 +530,20 @@
                 }
             });
         });
+
+        // Mobile Drawer Interaction
+        var menuBtn = document.getElementById('mobile-menu-btn');
+        var sidebar = document.getElementById('sidebar');
+        var backdrop = document.getElementById('sidebar-backdrop');
+
+        function toggleMobileMenu() {
+            var isOpen = sidebar.classList.toggle('open');
+            backdrop.classList.toggle('active', isOpen);
+            menuBtn.innerHTML = isOpen ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+        }
+
+        menuBtn.addEventListener('click', toggleMobileMenu);
+        backdrop.addEventListener('click', toggleMobileMenu);
 
         L.ImageOverlay.include({
             getBounds: function () {
